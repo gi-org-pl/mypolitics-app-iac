@@ -1,3 +1,5 @@
+const SHELL = "/__spa-fallback.html";
+
 const LANGUAGE = /^\/(?:pl|en|fr|pt|ru|sr)(?:\/+|$)/i;
 
 const LEGACY_SESSION =
@@ -41,17 +43,22 @@ function findTemporary(path) {
 
 function handler(event) {
   const request = event.request;
+  const query = request.rawQueryString();
   const requestHost = request.headers.host.value;
   const host = requestHost.replace(/^www\./, "");
   const path = request.uri.replace(/\/+$/, "") || "/";
 
-  const redirect = (statusCode, target) => ({
-    statusCode,
-    headers: {
-      "cache-control": { value: "public, max-age=3600" },
-      location: { value: target.startsWith("/") ? `https://${host}${target}` : target },
-    },
-  });
+  const redirect = (statusCode, target) => {
+    const url = target.startsWith("/") ? `https://${host}${target}` : target;
+
+    return {
+      statusCode,
+      headers: {
+        "cache-control": { value: "public, max-age=3600" },
+        location: { value: query ? `${url}?${query}` : url },
+      },
+    };
+  };
 
   const withoutLanguage = path.replace(LANGUAGE, "/");
   const permanent = findPermanent(withoutLanguage);
@@ -67,15 +74,11 @@ function handler(event) {
   const isAppOnly = !isFile && APP_ONLY_PAGE.test(path);
   const address = isFile || isAppOnly ? path : path.toLowerCase();
 
-  if (request.uri !== address || requestHost !== host) {
-    const query = request.rawQueryString();
+  if (request.uri !== address || requestHost !== host) return redirect(301, address);
 
-    return redirect(301, query ? `${address}?${query}` : address);
-  }
-
-  if (isAppOnly) request.uri = "/__spa-fallback.html";
+  if (isAppOnly) request.uri = SHELL;
   else if (!isFile) request.uri = path === "/" ? "/index.html" : `${path}/index.html`;
-  else if (path.endsWith(".html")) request.uri = "/not-found";
+  else if (path.endsWith(".html") && path !== SHELL) request.uri = "/not-found";
 
   return request;
 }

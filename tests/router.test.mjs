@@ -37,7 +37,7 @@ check("pages and files", [
   ["/robots.txt", "/robots.txt"],
   ["/quizzes/qt-2025/share.png", "/quizzes/qt-2025/share.png"],
   ["/terms/index.html", "/not-found"],
-  [SHELL, "/not-found"],
+  [SHELL, SHELL],
 ]);
 
 check("other spellings of an address", [
@@ -98,8 +98,13 @@ describe("host and query", () => {
     assert.equal(visit("/pl/quizzes", options), "301 https://d111111abcdef8.cloudfront.net/quizzes");
   });
 
-  it("drops the query of an address that moved", () => {
-    assert.equal(visit("/rules", { query: "a=b" }), "301 https://mypolitics.pl/terms");
+  it("keeps the query in every redirect", () => {
+    const options = { query: "utm_source=x" };
+
+    assert.equal(visit("/pl/quizzes", options), "301 https://mypolitics.pl/quizzes?utm_source=x");
+    assert.equal(visit("/rules", options), "301 https://mypolitics.pl/terms?utm_source=x");
+    assert.equal(visit("/surveys/wyborczy2023", options), "301 https://mypolitics.pl/quizzes/wyborczy-2023?utm_source=x");
+    assert.equal(visit("/blitz/abc", options), "302 https://gi.org.pl/articles?utm_source=x");
   });
 });
 

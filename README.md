@@ -6,7 +6,7 @@ site, in the organization's AWS account (`eu-central-1`).
 | Environment | Address | Bucket | Deployed from |
 | --- | --- | --- | --- |
 | production | `mypolitics.pl` (`www` leads to it) | `mypolitics-app-production` | `main` |
-| development | `dev.mypolitics.pl`, closed to search engines | `mypolitics-app-development` | `develop` |
+| development | `dev.mypolitics.pl`, closed to search engines | `mypolitics-app-development` | nothing yet, later `develop` |
 
 ## What it manages
 
@@ -29,7 +29,7 @@ Not managed here:
 ## How an address is answered
 
 1. An old address leads to what replaced it, with 301, or 302 where the replacement is not settled.
-2. A file is served at its exact address. HTML files are not addresses of the site.
+2. A file is served at its exact address. HTML files are not addresses of the site, except `/__spa-fallback.html`, which CloudFront reads for step 5.
 3. A page only the app can draw (a result, a questionnaire, the account, the editor, the moderation panel) gets `/__spa-fallback.html` with 200.
 4. Any other page is `<address>/index.html`. Capital letters, a trailing slash or `www.` lead to the one spelling with 301.
 5. An address without a file gets `/__spa-fallback.html` with 404.
@@ -45,7 +45,7 @@ Add a line `old address: new address` to `infra/redirects.yaml`:
 - `temporary`: an address whose replacement is not settled (302).
 
 An old address ending with `/*` covers the page and everything under it. Capital letters, a trailing slash and a
-language prefix (`/pl/...`) need no lines of their own. The query is dropped. The list follows
+language prefix (`/pl/...`) need no lines of their own. The query is kept. The list follows
 `src/constants/redirects.ts` in mypolitics-app, so a redirect goes to both.
 
 Test with `node --test tests/router.test.mjs`. It needs `tofu`, because it runs the function as OpenTofu renders it.
@@ -54,6 +54,9 @@ Test with `node --test tests/router.test.mjs`. It needs `tofu`, because it runs 
 
 Only the site itself may show its pages in a frame. To allow a partner, add their address to `frame-ancestors 'self'` in
 the `content_security_policy` block of `infra/cdn.tf`, for example `frame-ancestors 'self' https://partner.example`.
+
+The full policy (`Content-Security-Policy-Report-Only`) blocks nothing. Its reports show up only in the console of the
+visitor's browser, nothing collects them.
 
 ## What a deployment has to do
 
@@ -76,10 +79,11 @@ A deployed version is restored by deploying its commit again.
 The site always answers on its `*.cloudfront.net` name too, so it can be looked at before the switch and after it.
 Quizzes and sign-in work only on the host names, because the API allows no other.
 
-1. Add the records from `tofu output certificate_validation_records` to cloudflare-iac (DNS only).
+1. Add the records from `tofu output certificate_validation_records` to cloudflare-iac (DNS only), within 72 hours of the apply.
+   After that the certificate fails with `VALIDATION_TIMED_OUT` and `drift` turns red.
 2. Set `serve_custom_domains` of the site to `true` in a pull request. Its apply waits up to 15 minutes for the
    certificate. Visitors do not notice it: they still go where the DNS records point.
 3. Test the site on its host name before the switch:
    `curl --connect-to mypolitics.pl:443:<distribution_domain_name>:443 https://mypolitics.pl/`.
-4. Point the host names at `tofu output distribution_domain_names` in cloudflare-iac (DNS only). Reverting that change
-   is the way back.
+4. Point the host names at `tofu output distribution_domain_names` in cloudflare-iac, behind the Cloudflare proxy
+   (`proxied: true`). Reverting that change is the way back.
