@@ -91,7 +91,7 @@ resource "aws_cloudfront_function" "router" {
   comment = "Redirects and page files of the app"
   runtime = "cloudfront-js-2.0"
   publish = true
-  code    = file("${path.module}/functions/router.js")
+  code    = "const REDIRECTS = ${jsonencode(yamldecode(file("${path.module}/redirects.yaml")))};\n\n${file("${path.module}/functions/router.js")}"
 }
 
 resource "aws_cloudfront_distribution" "site" {

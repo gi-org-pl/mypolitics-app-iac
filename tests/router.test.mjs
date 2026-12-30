@@ -1,15 +1,23 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-const code = readFileSync(new URL("../infra/functions/router.js", import.meta.url), "utf8");
+const cdn = readFileSync(new URL("../infra/cdn.tf", import.meta.url), "utf8");
+const expression = /^ +code += (.+)$/m.exec(cdn)[1].replaceAll("${path.module}", "../infra");
+const rendered = execFileSync("tofu", ["console"], {
+  cwd: import.meta.dirname,
+  input: `base64encode(${expression})`,
+  encoding: "utf8",
+});
+const code = Buffer.from(JSON.parse(rendered), "base64").toString();
 const SESSION = "c61894e4-16c7-46fa-88aa-32b84b1cbfe4";
 const SHELL = "/__spa-fallback.html";
 
-function visit(uri, { host = "mypolitics.pl", query = {} } = {}) {
+function visit(uri, { host = "mypolitics.pl", query } = {}) {
   const handler = new Function(`${code}\nreturn handler;`)();
   const answer = handler({
-    request: { method: "GET", uri, querystring: query, headers: { host: { value: host } } },
+    request: { method: "GET", uri, headers: { host: { value: host } }, rawQueryString: () => query },
   });
 
   return answer.statusCode ? `${answer.statusCode} ${answer.headers.location.value}` : answer.uri;
@@ -62,17 +70,24 @@ check("legacy addresses", [
   ["/surveys/64ff89410de1e01720325717/gql", "301 https://mypolitics.pl/quizzes/wyborczy-2023"],
   [`/surveys/mypolitics/${SESSION}`, "301 https://mypolitics.pl/surveys/qt-2025"],
   [`/surveys/qt-2025/${SESSION}`, "301 https://mypolitics.pl/surveys/qt-2025"],
+  ["/quizzes/initialize/advanced", "301 https://mypolitics.pl/create"],
+  ["/surveys/[id]/new", "301 https://mypolitics.pl/quizzes"],
+  ["/quizzes/constructor", "/quizzes/constructor/index.html"],
   ["/analysis/polls", "301 https://polls.mypolitics.pl"],
+  ["/talks/sitemap.xml", "301 https://mypolitics.pl/sitemap.xml"],
   ["/quizzes/RX23vxTQBj", "302 https://mypolitics.pl/quizzes"],
   ["/results/652131947ccfd00008ea8dc7", "302 https://mypolitics.pl/quizzes"],
+  ["/articles", "302 https://gi.org.pl/articles"],
+  ["/blitz/abc", "302 https://gi.org.pl/articles"],
   ["/talks/e7do7wcgOEQ", "302 https://gi.org.pl/filmy"],
+  ["/articlesabc", "/articlesabc/index.html"],
 ]);
 
 describe("host and query", () => {
   it("leads www to the address of the site in one hop", () => {
     assert.equal(
-      visit("/Terms/", { host: "www.mypolitics.pl", query: { a: { value: "b" } } }),
-      "301 https://mypolitics.pl/terms?a=b",
+      visit("/Terms/", { host: "www.mypolitics.pl", query: "a=b&x=1&x=2" }),
+      "301 https://mypolitics.pl/terms?a=b&x=1&x=2",
     );
   });
 
@@ -83,15 +98,8 @@ describe("host and query", () => {
     assert.equal(visit("/pl/quizzes", options), "301 https://d111111abcdef8.cloudfront.net/quizzes");
   });
 
-  it("renames the old query keys and keeps the others", () => {
-    const query = {
-      temat: { value: "history" },
-      wynik: { value: "old" },
-      result: { value: "new" },
-      x: { value: "1", multiValue: [{ value: "1" }, { value: "2" }] },
-    };
-
-    assert.equal(visit("/tworz", { query }), "301 https://mypolitics.pl/create?topic=history&result=new&x=1&x=2");
+  it("drops the query of an address that moved", () => {
+    assert.equal(visit("/rules", { query: "a=b" }), "301 https://mypolitics.pl/terms");
   });
 });
 

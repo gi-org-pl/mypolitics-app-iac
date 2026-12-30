@@ -14,7 +14,8 @@ site, in the organization's AWS account (`eu-central-1`).
 | --- | --- |
 | `infra/bucket.tf` | The private S3 buckets: public access blocked, versioning with old versions kept for 30 days, readable only by the site's own distribution |
 | `infra/cdn.tf` | The CloudFront distributions, their response headers and the functions |
-| `infra/functions/router.js` | The CloudFront function in front of the pages: which file answers an address, redirects of old addresses |
+| `infra/redirects.yaml` | The redirects of old addresses |
+| `infra/functions/router.js` | The CloudFront function in front of the pages: which file answers an address. OpenTofu puts the redirects into it as `REDIRECTS` |
 | `infra/certificate.tf` | The ACM certificates, in `us-east-1` as CloudFront requires |
 | `infra/variables.tf` | Everything that is meant to change: the sites, their host names, the paths closed to search engines |
 | `infra/main.tf` | Providers, state backend and state encryption |
@@ -33,9 +34,26 @@ Not managed here:
 4. Any other page is `<address>/index.html`. Capital letters, a trailing slash or `www.` lead to the one spelling with 301.
 5. An address without a file gets `/__spa-fallback.html` with 404.
 
-`/assets/*` is served without the function. The redirects come from `src/constants/redirects.ts` in mypolitics-app; a
-redirect or an app-only page added there has to be added to `router.js` too. Test it with
-`node --test tests/router.test.mjs`.
+`/assets/*` is served without the function. An app-only page added in mypolitics-app has to be added to `router.js` too.
+
+## Adding a redirect
+
+Add a line `old address: new address` to `infra/redirects.yaml`:
+
+- `quizzes`: the old slug or id of a quiz, and its new slug. It covers `/quizzes/<old>` and `/surveys/<old>` with anything after them.
+- `pages`: any other address that moved for good (301).
+- `temporary`: an address whose replacement is not settled (302).
+
+An old address ending with `/*` covers the page and everything under it. Capital letters, a trailing slash and a
+language prefix (`/pl/...`) need no lines of their own. The query is dropped. The list follows
+`src/constants/redirects.ts` in mypolitics-app, so a redirect goes to both.
+
+Test with `node --test tests/router.test.mjs`. It needs `tofu`, because it runs the function as OpenTofu renders it.
+
+## Letting a partner embed the site
+
+Only the site itself may show its pages in a frame. To allow a partner, add their address to `frame-ancestors 'self'` in
+the `content_security_policy` block of `infra/cdn.tf`, for example `frame-ancestors 'self' https://partner.example`.
 
 ## What a deployment has to do
 
