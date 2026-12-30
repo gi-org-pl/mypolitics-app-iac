@@ -32,7 +32,7 @@ variable "sites" {
     production = {
       domain_names         = ["mypolitics.pl", "www.mypolitics.pl"]
       indexed              = true
-      serve_custom_domains = false
+      serve_custom_domains = true
     }
     development = {
       domain_names         = ["dev.mypolitics.pl"]
