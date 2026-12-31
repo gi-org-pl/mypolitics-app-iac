@@ -2,9 +2,6 @@ const SHELL = "/__spa-fallback.html";
 
 const LANGUAGE = /^\/(?:pl|en|fr|pt|ru|sr)(?:\/+|$)/i;
 
-const LEGACY_SESSION =
-  /^\/surveys\/([\w-]+)\/(?:[0-9a-f]{24}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i;
-
 const LEGACY_RESULT = /^\/results\/[0-9a-f]{24}$/i;
 
 const COMMUNITY_QUIZ = /^\/quizzes\/(?=[^/]*[A-Z])[\w-]{10}$/;
@@ -26,13 +23,7 @@ function findPermanent(path) {
   const quiz = /^\/(?:quizzes|surveys)\/([^/]+)/i.exec(path);
   const slug = quiz && find(REDIRECTS.quizzes, quiz[1]);
 
-  if (slug) return `/quizzes/${slug}`;
-
-  const session = LEGACY_SESSION.exec(path);
-
-  if (session) return `/surveys/${session[1].toLowerCase() === "mypolitics" ? "qt-2025" : session[1]}`;
-
-  return find(REDIRECTS.pages, path);
+  return slug ? `/quizzes/${slug}` : find(REDIRECTS.pages, path);
 }
 
 function findTemporary(path) {

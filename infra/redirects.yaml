@@ -32,7 +32,6 @@ pages:
   /auth/signup: /sign-up
   /auth/reset: /password-reset
   /user: /account
-  /quiz/identity-quiz: /quizzes/qt-2025
   /quizzes/initialize/*: /create
   '/surveys/[id]/*': /quizzes
   /analysis/polls: https://polls.mypolitics.pl
@@ -41,6 +40,7 @@ pages:
   /talks/sitemap.xml: /sitemap.xml
 
 temporary:
+  /quiz/identity-quiz: /quizzes/qt-2025
   /articles/*: https://gi.org.pl/articles
   /blitz/*: https://gi.org.pl/articles
   /talks/*: https://gi.org.pl/filmy
