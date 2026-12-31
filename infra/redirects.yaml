@@ -1,0 +1,46 @@
+quizzes:
+  wyborczy2023: wyborczy-2023
+  '64ff89410de1e01720325717': wyborczy-2023
+  eurowyborczy2024: eurowyborczy-2024
+  '664b9e8421aaa90007ed7bdd': eurowyborczy-2024
+  warszawski2024: warszawski-radar-wyborczy
+  '6604a6317ccfd000081658cf': warszawski-radar-wyborczy
+  '1MRfrZ26Fl': test-polityczny-lat-90
+  '604d27cc4e81ee00064fc505': test-polityczny-lat-90
+  '7-vTS639ty': 600-pytan
+  '604cdf356ab38a000755286e': 600-pytan
+  Ff_Cuw4vQH: preferencje-muzyczne
+  '606b01d09e9c38000617c2d2': preferencje-muzyczne
+  yH_h8rnNix: test-filozoficzny
+  '606cc9a79e9c38000636dd8e': test-filozoficzny
+  '-TJxxhTS47': kraje-starozytne
+  '606d83eb9e9c380006447f27': kraje-starozytne
+  aeCQPZ9b0h: 2137values
+  '6050b1e94cb55b0006bdebdf': 2137values
+  '-MiJtqsNoK': test-meskosci
+  '60683ab99e9c380006f2db00': test-meskosci
+  '604d5c724cb55b0006901e9b': polityka-usa-2022
+  EYAL5MGNw8: test-na-orientacje-seksualna
+  '604f4ee04cb55b0006aa9a8b': test-na-orientacje-seksualna
+
+pages:
+  /rules: /terms
+  /rules.pdf: /terms
+  /privacy.pdf: /privacy
+  /gdpr.pdf: /gdpr
+  /auth: /sign-in
+  /auth/signup: /sign-up
+  /auth/reset: /password-reset
+  /user: /account
+  /quizzes/initialize/*: /create
+  '/surveys/[id]/*': /quizzes
+  /analysis/polls: https://polls.mypolitics.pl
+  /articles/sitemap.xml: /sitemap.xml
+  /blitz/sitemap.xml: /sitemap.xml
+  /talks/sitemap.xml: /sitemap.xml
+
+temporary:
+  /quiz/identity-quiz: /quizzes/qt-2025
+  /articles/*: https://gi.org.pl/articles
+  /blitz/*: https://gi.org.pl/articles
+  /talks/*: https://gi.org.pl/filmy

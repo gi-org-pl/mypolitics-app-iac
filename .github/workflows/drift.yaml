@@ -1,0 +1,20 @@
+name: drift
+
+on:
+  schedule:
+    - cron: "37 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  drift:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check the hosting of the app for drift
+        uses: gi-org-pl/run-tofu-action@7d79afdae606abdea9be9c4c286a65c57926f7df # v1.0.5
+        with:
+          command: drift
+          backend-config: ''
+          aws-role-arn: arn:aws:iam::905418349549:role/mypolitics-app-iac-github-plan
