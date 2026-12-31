@@ -30,7 +30,7 @@ Not managed here:
 
 1. An old address leads to what replaced it, with 301, or 302 where the replacement is not settled.
 2. A file is served at its exact address. HTML files are not addresses of the site, except `/__spa-fallback.html`, which CloudFront reads for step 5.
-3. A page only the app can draw (a result, a questionnaire, the account, the editor, the moderation panel) gets `/__spa-fallback.html` with 200.
+3. A page only the app can draw (a result, a questionnaire, the account, the editor, the moderation panel) gets `/__spa-fallback.html` with 200. Capital letters in its first segment lead to small ones with 301; the rest can be an identifier and stays.
 4. Any other page is `<address>/index.html`. Capital letters, a trailing slash or `www.` lead to the one spelling with 301.
 5. An address without a file gets `/__spa-fallback.html` with 404.
 

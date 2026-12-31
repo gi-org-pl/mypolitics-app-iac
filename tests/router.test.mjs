@@ -61,6 +61,10 @@ check("pages drawn by the app", [
   ["/admin/statistics", SHELL],
   ["/administration", "/administration/index.html"],
   [`/results/${SESSION}/`, `301 https://mypolitics.pl/results/${SESSION}`],
+  ["/Account", "301 https://mypolitics.pl/account"],
+  ["/ADMIN/statistics/", "301 https://mypolitics.pl/admin/statistics"],
+  ["/Editor/AbC/try", "301 https://mypolitics.pl/editor/AbC/try"],
+  ["/surveys/AbC", SHELL],
 ]);
 
 check("legacy addresses", [

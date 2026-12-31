@@ -63,7 +63,9 @@ function handler(event) {
 
   const isFile = /\.[^/]*$/.test(request.uri);
   const isAppOnly = !isFile && APP_ONLY_PAGE.test(path);
-  const address = isFile || isAppOnly ? path : path.toLowerCase();
+  const toLower = (text) => text.toLowerCase();
+  const page = isAppOnly ? path.replace(/^\/[^/]+/, toLower) : toLower(path);
+  const address = isFile ? path : page;
 
   if (request.uri !== address || requestHost !== host) return redirect(301, address);
 

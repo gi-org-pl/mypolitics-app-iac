@@ -4,6 +4,12 @@ variable "aws_region" {
   default     = "eu-central-1"
 }
 
+variable "account_id" {
+  description = "AWS account that holds the hosting"
+  type        = string
+  default     = "905418349549"
+}
+
 variable "app_name" {
   description = "Prefix of the names of the buckets, functions, origin access control and response headers policies"
   type        = string
