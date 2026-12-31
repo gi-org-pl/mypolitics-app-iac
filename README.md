@@ -34,7 +34,8 @@ Not managed here:
 4. Any other page is `<address>/index.html`. Capital letters, a trailing slash or `www.` lead to the one spelling with 301.
 5. An address without a file gets `/__spa-fallback.html` with 404.
 
-`/assets/*` is served without the function. An app-only page added in mypolitics-app has to be added to `router.js` too.
+`/assets/*` is served without the function. An app-only page added in mypolitics-app has to be added to
+`router.js` too, and to `app_only_paths` in `infra/variables.tf` when search engines must not index it.
 
 ## Adding a redirect
 
@@ -85,5 +86,6 @@ Quizzes and sign-in work only on the host names, because the API allows no other
    certificate. Visitors do not notice it: they still go where the DNS records point.
 3. Test the site on its host name before the switch:
    `curl --connect-to mypolitics.pl:443:<distribution_domain_name>:443 https://mypolitics.pl/`.
-4. Point the host names at `tofu output distribution_domain_names` in cloudflare-iac, behind the Cloudflare proxy
-   (`proxied: true`). Reverting that change is the way back.
+4. Point the host names at `tofu output distribution_domain_names` in cloudflare-iac. Reverting that change is the way
+   back. `mypolitics.pl` and `www.mypolitics.pl` go behind the Cloudflare proxy (`proxied: true`). So should
+   `dev.mypolitics.pl`, but the settings the proxy needs have to cover it in cloudflare-iac first.
